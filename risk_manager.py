@@ -1,4 +1,3 @@
-import pandas as pd
 from loguru import logger
 from config import TradingConfig
 
@@ -66,15 +65,15 @@ class RiskManager:
             validation['max_positions_reached'] = True
             return validation
         
-        # Check if position already exists for this instrument
-        existing = [p for p in current_positions if p['instrument'] == signal['instrument']]
+        # Check if position already exists for this symbol
+        existing = [p for p in current_positions if p.get('symbol') == signal.get('symbol')]
         if existing:
             validation['valid'] = False
-            validation['reason'] = f"Position already exists for {signal['instrument']}"
+            validation['reason'] = f"Position already exists for {signal.get('symbol')}"
             return validation
         
         # Check signal strength
-        if abs(signal['strength']) < 0.3:
+        if abs(signal.get('strength', 0)) < 0.3:
             validation['valid'] = False
             validation['reason'] = "Signal strength too weak"
             return validation
@@ -119,19 +118,19 @@ class RiskManager:
             position (dict): Position details
         """
         self.positions.append(position)
-        logger.info(f"Position added: {position['instrument']} {position['type']}")
+        logger.info(f"Position added: {position.get('symbol')} {position.get('type')}")
     
-    def close_position(self, instrument):
-        """Close position for instrument
+    def close_position(self, symbol):
+        """Close position for symbol
         
         Args:
-            instrument (str): Currency pair
+            symbol (str): Currency pair
             
         Returns:
             dict: Closed position
         """
-        self.positions = [p for p in self.positions if p['instrument'] != instrument]
-        logger.info(f"Position closed: {instrument}")
+        self.positions = [p for p in self.positions if p.get('symbol') != symbol]
+        logger.info(f"Position closed: {symbol}")
     
     def get_account_metrics(self):
         """Get account metrics
