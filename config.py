@@ -1,6 +1,5 @@
 import os
 from dotenv import load_dotenv
-import yaml
 
 load_dotenv()
 
@@ -22,15 +21,14 @@ class ProductionConfig(Config):
 class TradingConfig:
     """Trading specific configuration"""
     
-    # API Configuration
-    OANDA_API_KEY = os.getenv('OANDA_API_KEY', '')
-    OANDA_ACCOUNT_ID = os.getenv('OANDA_ACCOUNT_ID', '')
-    OANDA_BASE_URL = os.getenv('OANDA_BASE_URL', 'https://api-fxpractice.oanda.com')
+    # Twelve Data API Configuration
+    TWELVE_DATA_API_KEY = os.getenv('TWELVE_DATA_API_KEY', '')
+    TWELVE_DATA_BASE_URL = os.getenv('TWELVE_DATA_BASE_URL', 'https://api.twelvedata.com')
     
     # Trading Parameters
-    DEFAULT_INSTRUMENTS = ['EUR_USD', 'GBP_USD', 'USD_JPY', 'USD_CAD', 'AUD_USD']
-    TIMEFRAMES = ['M5', 'M15', 'M30', 'H1', 'H4', 'D']
-    DEFAULT_TIMEFRAME = 'H1'
+    DEFAULT_INSTRUMENTS = ['EUR/USD', 'GBP/USD', 'USD/JPY', 'USD/CAD', 'AUD/USD']
+    TIMEFRAMES = ['1min', '5min', '15min', '30min', '1h', '4h', '1day']
+    DEFAULT_TIMEFRAME = '1h'
     
     # Risk Management
     RISK_PER_TRADE = 0.02  # 2% per trade
@@ -56,16 +54,6 @@ class TradingConfig:
     # Logging
     LOG_FILE = 'logs/trading_assistant.log'
     LOG_LEVEL = 'INFO'
-    
-    @classmethod
-    def load_from_yaml(cls, filepath):
-        """Load configuration from YAML file"""
-        if os.path.exists(filepath):
-            with open(filepath, 'r') as f:
-                config_data = yaml.safe_load(f)
-                for key, value in config_data.items():
-                    if hasattr(cls, key):
-                        setattr(cls, key, value)
 
 # Environment-based configuration
 env = os.getenv('FLASK_ENV', 'development')
