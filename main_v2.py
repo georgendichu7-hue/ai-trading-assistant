@@ -28,32 +28,35 @@ class TradingAssistant:
     
     def __init__(self, account_balance=10000):
         try:
+            self.logger = logger
             self.data_fetcher = TwelveDataFetcher()
             self.trading_engine = TradingEngine()
             self.risk_manager = RiskManager(account_balance)
-            self.logger = logger
         except ValueError as e:
             self.logger.error(f"Initialization error: {str(e)}")
             raise
         
-    def run_analysis(self, symbols=None, timeframe='1h'):
+    def run_analysis(self, symbols=None, timeframe='1h', candle_count=500):
         """Run complete market analysis
         
         Args:
             symbols (list): Currency pairs to analyze
             timeframe (str): Candlestick timeframe
+            candle_count (int): Number of candles to fetch
         """
         if symbols is None:
             symbols = TradingConfig.DEFAULT_INSTRUMENTS
         
         self.logger.info(f"Starting analysis for {len(symbols)} symbols")
         self.logger.info(f"Timeframe: {timeframe}")
+        self.logger.info(f"Fetching {candle_count} candles per symbol")
         
         # Fetch data
         self.logger.info("Fetching market data...")
         data = self.data_fetcher.fetch_multiple_symbols(
             symbols, 
-            interval=timeframe
+            interval=timeframe,
+            count=candle_count
         )
         
         if not data:
@@ -173,10 +176,11 @@ def main():
         
         print("✅ Connection successful!\n")
         
-        # Run analysis
+        # Run analysis with more candles for better indicators
         signals = assistant.run_analysis(
             symbols=['EUR/USD', 'GBP/USD', 'USD/JPY'],
-            timeframe='1h'
+            timeframe='1h',
+            candle_count=500
         )
         
         # Display signals
